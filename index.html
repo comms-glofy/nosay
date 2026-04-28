@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>No-Say Challenge | Glofy</title>
+  <link rel="icon" href="https://raw.githubusercontent.com/comms-glofy/glofy-assets/refs/heads/main/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --green: #CEFF00;
+      --black: #080808;
+      --white: #ffffff;
+      --soft-white: #f7f7f7;
+      --text-muted: #d8d8d8;
+      --surface: rgba(17,17,17,.9);
+      --surface-soft: rgba(255,255,255,.08);
+      --border: rgba(255,255,255,.12);
+      --shadow: 0 24px 80px rgba(0,0,0,.45);
+    }
+
+    body.team-two {
+      --black: #f4f4f4;
+      --white: #080808;
+      --soft-white: #101010;
+      --text-muted: #333;
+      --surface: rgba(255,255,255,.92);
+      --surface-soft: rgba(0,0,0,.07);
+      --border: rgba(0,0,0,.12);
+      --shadow: 0 24px 80px rgba(0,0,0,.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Montserrat', Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(206,255,0,.18), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(255,255,255,.08), transparent 28%),
+        var(--black);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      transition: background .35s ease, color .35s ease;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 780px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      padding: 34px;
+      box-shadow: var(--shadow);
+      animation: enter .5s ease both;
+      transition: background .35s ease, border .35s ease;
+    }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(14px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .logo {
+      height: 34px;
+      width: auto;
+      display: block;
+      filter: none;
+    }
+
+    body.team-two .logo {
+      filter: invert(1);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--green);
+      color: #080808;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(34px, 6vw, 56px);
+      margin: 0 0 12px;
+      letter-spacing: -1.8px;
+      line-height: .95;
+      font-weight: 900;
+    }
+
+    h2 {
+      font-size: 28px;
+      margin-top: 24px;
+      font-weight: 900;
+    }
+
+    p {
+      color: var(--text-muted);
+      line-height: 1.55;
+      font-size: 16px;
+    }
+
+    .screen { display: none; }
+
+    .screen.active {
+      display: block;
+      animation: fade .28s ease both;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .rules {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      margin: 24px 0;
+    }
+
+    .rules strong { color: var(--green); }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      font-family: inherit;
+      transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0,0,0,.28);
+    }
+
+    button:active {
+      transform: translateY(0) scale(.98);
+    }
+
+    .primary {
+      background: var(--green);
+      color: #080808;
+    }
+
+    .secondary {
+      background: var(--surface-soft);
+      color: var(--white);
+      border: 1px solid var(--border);
+    }
+
+    .danger {
+      background: var(--white);
+      color: var(--black);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .card {
+      background: var(--soft-white);
+      color: var(--black);
+      border-radius: 30px;
+      padding: 34px;
+      margin: 24px 0;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0,0,0,.28);
+      transition: transform .25s ease, box-shadow .25s ease, background .35s ease;
+    }
+
+    body.team-two .card {
+      color: #ffffff;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 24px 54px rgba(0,0,0,.34);
+    }
+
+    .label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: #777;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .word {
+      font-size: clamp(38px, 7vw, 58px);
+      font-weight: 900;
+      margin: 8px 0 24px;
+      letter-spacing: -1.4px;
+    }
+
+    .forbidden {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .forbidden span {
+      background: rgba(128,128,128,.15);
+      padding: 13px;
+      border-radius: 16px;
+      font-weight: 800;
+      border: 1px solid rgba(128,128,128,.18);
+    }
+
+    .timer {
+      font-size: 58px;
+      font-weight: 900;
+      margin: 10px 0;
+      color: var(--green);
+      text-shadow: 0 0 24px rgba(206,255,0,.24);
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .score {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .score span {
+      display: block;
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--green);
+      margin-top: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--white);
+      font-size: 15px;
+      margin-top: 8px;
+      outline: none;
+      font-family: inherit;
+      transition: border .2s ease, box-shadow .2s ease;
+    }
+
+    input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(206,255,0,.12);
+    }
+
+    .team-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .winner {
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.68);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 10;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      max-width: 520px;
+      width: 100%;
+      background: var(--surface);
+      color: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 32px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      animation: enter .3s ease both;
+    }
+
+    .modal-content h2 {
+      margin: 0 0 12px;
+      font-size: 36px;
+    }
+
+    @media (max-width: 600px) {
+      .app { padding: 24px; }
+      header { margin-bottom: 20px; }
+      .team-inputs, .scoreboard { grid-template-columns: 1fr; }
+      .forbidden { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <img class="logo" src="https://raw.githubusercontent.com/comms-glofy/glofy-assets/refs/heads/main/logo-rebrand-glofy.png" alt="Glofy" />
+    </header>
+
+    <section id="intro" class="screen active">
+      <div class="badge">World Password Day 2026</div>
+      <h1>No-Say Challenge</h1>
+      <p>
+        Al igual que tus contraseñas, hay información que no se puede decir.
+      </p>
+
+      <div class="rules">
+        <p><strong>Cómo funciona:</strong></p>
+        <p>1. Divídanse en dos equipos.</p>
+        <p>2. Una persona describe la palabra principal.</p>
+        <p>3. No puede decir ninguna de las <strong>palabras prohibidas</strong>.</p>
+        <p>4. Cada acierto suma un punto. <strong>Tienen 60 segundos</strong> para adivinar la mayor cantidad de palabras posible. </p>
+        <p>5. Cuando terminan ambos turnos, se muestra el resultado final.</p>
+      </div>
+
+      <div class="team-inputs">
+        <div>
+          <label>Equipo 1</label>
+          <input id="team1Name" value="Team 1" />
+        </div>
+        <div>
+          <label>Equipo 2</label>
+          <input id="team2Name" value="Team 2" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" onclick="startGame()">Empezar juego</button>
+      </div>
+    </section>
+
+    <section id="game" class="screen">
+      <div class="badge">No-Say Challenge</div>
+      <p id="turnText"></p>
+
+      <div class="timer" id="timer">60</div>
+
+      <div class="card">
+        <div class="label">Describir</div>
+        <div class="word" id="mainWord">Recruiter</div>
+
+        <div class="label">No podés decir</div>
+        <div class="forbidden" id="forbiddenWords"></div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" onclick="correctAnswer()">Adivinó</button>
+        <button class="secondary" onclick="nextCard()">Saltear</button>
+        <button class="danger" onclick="endTurn()">Terminar turno</button>
+      </div>
+
+      <div class="scoreboard">
+        <div class="score">
+          <div id="team1Label">Team 1</div>
+          <span id="team1Score">0</span>
+        </div>
+        <div class="score">
+          <div id="team2Label">Team 2</div>
+          <span id="team2Score">0</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="end" class="screen">
+      <div class="badge">World Password Day 2026</div>
+      <h1>Hay cosas que no se pueden decir.</h1>
+      <p>
+        Con tu contraseña debería pasar lo mismo.
+      </p>
+
+      <h2 id="winnerText" class="winner"></h2>
+
+      <div class="scoreboard">
+        <div class="score">
+          <div id="finalTeam1">Team 1</div>
+          <span id="finalScore1">0</span>
+        </div>
+        <div class="score">
+          <div id="finalTeam2">Team 2</div>
+          <span id="finalScore2">0</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" onclick="resetGame()">Jugar otra vez</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="turnModal" class="modal">
+    <div class="modal-content">
+      <div class="badge">Nuevo turno</div>
+      <h2 id="modalTeamName">Turno de Team 1</h2>
+      <p>Cuando estén listos, presionen empezar. El contador comenzará recién en ese momento.</p>
+      <button class="primary" onclick="beginTurn()">Empezar turno</button>
+    </div>
+  </div>
+
+  <script>
+    const cards = [
+      { word: "Recruiter", forbidden: ["CV", "LinkedIn", "Entrevista"] },
+      { word: "Diseñador gráfico", forbidden: ["Canva", "Adobe", "Logo"] },
+      { word: "Developer", forbidden: ["Código", "Software", "Web"] },
+      { word: "Cliente", forbidden: ["Empresa", "Proyecto", "Reunión"] },
+      { word: "Home office", forbidden: ["Casa", "Remoto", "Computadora"] },
+      { word: "Onboarding", forbidden: ["Ingreso", "Bienvenida", "Equipo"] },
+      { word: "Slack", forbidden: ["Mensaje", "Canal", "Chat"] },
+      { word: "Contraseña", forbidden: ["Clave", "Acceso", "Login"] },
+      { word: "Glofer", forbidden: ["Talento", "Cliente", "Proyecto"] },
+      { word: "Entrevista", forbidden: ["Developer", "Evaluación", "Preguntas"] },
+      { word: "People", forbidden: ["Personas", "Beneficios", "Comunicado"] },
+      { word: "Ciberseguridad", forbidden: ["Contraseña", "Datos", "Protección"] },
+      { word: "Feedback", forbidden: ["Opinión", "Mejora", "Comentario"] },
+      { word: "Reunión", forbidden: ["Meet", "Agenda", "Equipo"] },
+      { word: "Referido", forbidden: ["Referral", "Candidato", "Recomendar"] },
+      { word: "Proyecto", forbidden: ["Cliente", "Trabajo", "Equipo"] },
+      { word: "Glofy", forbidden: ["Empresa", "Trabajo", "G"] },
+      { word: "CV", forbidden: ["Resume", "Trabajo", "Carta"] },
+      { word: "Wellhub", forbidden: ["Beneficio", "Gimnasio", "Bienestar"] },
+      { word: "Inteligencia Artificial", forbidden: ["ChatGPT", "Bot", "Claude"] },
+      { word: "Full Stack", forbidden: ["Frontend", "BackEnde", "Programación"] },
+      { word: "Psicología", forbidden: ["Terapia", "Freud", "Emociones"] },
+      { word: "Instagram", forbidden: ["Fotos", "Likes", "Red social"] },
+      { word: "Google Sheets", forbidden: ["Excel", "Tabla", "Cálculo"] },
+      { word: "Finanzas", forbidden: ["Dinero", "Cindy", "Recaudación"] },
+      { word: "Sourcer", forbidden: ["LinkedIn", "Candidato", "Búsqueda"] },
+      { word: "Canva", forbidden: ["Diseño", "Plantillas", "Presentaciones"] },
+      { word: "ChatGPT", forbidden: ["OpenAI", "IA", "Robot"] },
+      { word: "Oficina", forbidden: ["Escritorio", "Trabajo", "Mesa"] },
+      { word: "Marketing", forbidden: ["Publicidad", "Ventas", "Redes"] },
+      { word: "Acceso", forbidden: ["Login", "Usuario", "Contraseña"] }
+    ];
+
+    let deck = [];
+    let currentCard = null;
+    let currentTeam = 1;
+    let scores = { 1: 0, 2: 0 };
+    let timer = 60;
+    let interval = null;
+    let turnsPlayed = { 1: false, 2: false };
+
+    function startGame() {
+      document.getElementById("team1Label").innerText = document.getElementById("team1Name").value || "Team 1";
+      document.getElementById("team2Label").innerText = document.getElementById("team2Name").value || "Team 2";
+
+      deck = shuffle([...cards]);
+      scores = { 1: 0, 2: 0 };
+      turnsPlayed = { 1: false, 2: false };
+      currentTeam = 1;
+
+      updateScores();
+      showScreen("game");
+      prepareTurn();
+    }
+
+    function prepareTurn() {
+      clearInterval(interval);
+
+      if (currentTeam === 2) {
+        document.body.classList.add("team-two");
+      } else {
+        document.body.classList.remove("team-two");
+      }
+
+      const teamName = getCurrentTeamName();
+      document.getElementById("modalTeamName").innerText = `Turno de ${teamName}`;
+      document.getElementById("turnText").innerText = `Próximo turno: ${teamName}`;
+      document.getElementById("timer").innerText = "60";
+
+      document.getElementById("turnModal").classList.add("active");
+    }
+
+    function beginTurn() {
+      document.getElementById("turnModal").classList.remove("active");
+
+      if (deck.length === 0) {
+        finishGame();
+        return;
+      }
+
+      timer = 60;
+      document.getElementById("timer").innerText = timer;
+      updateTurnText();
+      nextCard();
+
+      clearInterval(interval);
+      interval = setInterval(() => {
+        timer--;
+        document.getElementById("timer").innerText = timer;
+
+        if (timer <= 0) {
+          endTurn();
+        }
+      }, 1000);
+    }
+
+    function nextCard() {
+      if (deck.length === 0) {
+        endTurn();
+        return;
+      }
+
+      currentCard = deck.pop();
+
+      document.getElementById("mainWord").innerText = currentCard.word;
+
+      const forbiddenContainer = document.getElementById("forbiddenWords");
+      forbiddenContainer.innerHTML = "";
+
+      currentCard.forbidden.forEach(word => {
+        const span = document.createElement("span");
+        span.innerText = word;
+        forbiddenContainer.appendChild(span);
+      });
+    }
+
+    function correctAnswer() {
+      scores[currentTeam]++;
+      updateScores();
+      nextCard();
+    }
+
+    function endTurn() {
+      clearInterval(interval);
+      turnsPlayed[currentTeam] = true;
+
+      if (currentTeam === 1 && !turnsPlayed[2]) {
+        currentTeam = 2;
+        prepareTurn();
+        return;
+      }
+
+      finishGame();
+    }
+
+    function finishGame() {
+      clearInterval(interval);
+      document.body.classList.remove("team-two");
+
+      const team1 = document.getElementById("team1Label").innerText;
+      const team2 = document.getElementById("team2Label").innerText;
+
+      document.getElementById("finalTeam1").innerText = team1;
+      document.getElementById("finalTeam2").innerText = team2;
+      document.getElementById("finalScore1").innerText = scores[1];
+      document.getElementById("finalScore2").innerText = scores[2];
+
+      let winner = "";
+
+      if (scores[1] > scores[2]) {
+        winner = `Ganó ${team1}`;
+      } else if (scores[2] > scores[1]) {
+        winner = `Ganó ${team2}`;
+      } else {
+        winner = "Empate";
+      }
+
+      document.getElementById("winnerText").innerText = winner;
+      document.getElementById("turnModal").classList.remove("active");
+      showScreen("end");
+    }
+
+    function resetGame() {
+      clearInterval(interval);
+      document.body.classList.remove("team-two");
+      document.getElementById("turnModal").classList.remove("active");
+      showScreen("intro");
+    }
+
+    function updateScores() {
+      document.getElementById("team1Score").innerText = scores[1];
+      document.getElementById("team2Score").innerText = scores[2];
+    }
+
+    function updateTurnText() {
+      document.getElementById("turnText").innerText = `Turno de ${getCurrentTeamName()}`;
+    }
+
+    function getCurrentTeamName() {
+      return currentTeam === 1
+        ? document.getElementById("team1Label").innerText
+        : document.getElementById("team2Label").innerText;
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+      });
+
+      document.getElementById(id).classList.add("active");
+    }
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+  </script>
+</body>
+</html>
